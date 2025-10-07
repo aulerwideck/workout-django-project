@@ -1,0 +1,95 @@
+{% extends "auth_base.html" %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}   
+{% block content %}
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏋️</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Total de Exercícios</div>
+                        <div class="stat-value" id="totalExercises">0</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Rotinas Ativas</div>
+                        <div class="stat-value" id="activeRoutines">0</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Treinos Este Mês</div>
+                        <div class="stat-value" id="monthWorkouts">0</div>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">📏</div>
+                    <div class="stat-content">
+                        <div class="stat-label">Última Medição</div>
+                        <div class="stat-value" id="lastMeasurement">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Routines Section -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2>Rotinas Ativas</h2>
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">Ver Todas</a>
+                </div>
+                <div id="activeRoutinesContainer" class="routines-grid">
+                    <!-- Routines will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Recent Activity Section -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2>Atividade Recente</h2>
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-sm">Ver Todas</a>
+                </div>
+                <div id="recentActivityContainer" class="activity-list">
+                    <!-- Recent activity will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="dashboard-section">
+                <div class="section-header">
+                    <h2>Ações Rápidas</h2>
+                </div>
+                <div class="quick-actions">
+                    <a href="{% url 'dashboard' %}" class="quick-action-card">
+                        <div class="quick-action-icon">🏋️</div>
+                        <div class="quick-action-title">Novo Exercício</div>
+                        <div class="quick-action-desc">Cadastrar novo exercício</div>
+                    </a>
+                    
+                    <a href="{% url 'dashboard' %}" class="quick-action-card">
+                        <div class="quick-action-icon">📋</div>
+                        <div class="quick-action-title">Nova Rotina</div>
+                        <div class="quick-action-desc">Criar rotina de treino</div>
+                    </a>
+                    
+                    <a href="{% url 'dashboard' %}" class="quick-action-card">
+                        <div class="quick-action-icon">📈</div>
+                        <div class="quick-action-title">Registrar Treino</div>
+                        <div class="quick-action-desc">Adicionar métricas</div>
+                    </a>
+                    
+                    <a href="{% url 'dashboard' %}" class="quick-action-card">
+                        <div class="quick-action-icon">📏</div>
+                        <div class="quick-action-title">Nova Medição</div>
+                        <div class="quick-action-desc">Registrar medidas</div>
+                    </a>
+                </div>
+            </section>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "auth_base.html" %}
+{% block title %}Exercícios{% endblock %}   
+{% block content %}
+<h1>{% if object %}Editar{% else %}Novo{% endif %} Exercício</h1>
+<form method="post" action="{% url 'exercises:update' exercise.id %}" id="formavaliacao">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Salvar</button>
+  <a href="{% url 'exercises:list' %}">Cancelar</a>
+</form>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Sistema de Treinos</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Sistema de Treinos</h1>
+                <p>Faça login para continuar</p>
+            </div>
+            {% block content %}{% endblock %}            
+            <div class="auth-footer">
+                <p>Não tem uma conta? <a href="{% url 'register' %}">Cadastre-se</a></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
