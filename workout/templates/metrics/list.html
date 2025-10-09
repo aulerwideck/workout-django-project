@@ -1,0 +1,67 @@
+{% extends "auth_base.html" %}
+{% block title %}Treinos{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <div class="form-card">
+    <header class="header">
+      <div class="header-title">
+        <h1>Treinos</h1>
+      </div>
+      <button class="btn btn-primary" onclick="window.location.href='{% url 'metrics:create' %}'">Novo treino</button>
+    </header>
+
+    <div class="summary-grid">
+      <div class="card stat"><div class="label">Total de sessões</div><div class="value">{{ total_sessions }}</div></div>
+      <div class="card stat"><div class="label">Volume total</div><div class="value">{{ total_volume|floatformat:0 }} kg·reps</div></div>
+      <div class="card stat"><div class="label">Duração total</div><div class="value">{{ total_duration }} min</div></div>
+    </div>
+
+    <hr />
+    {% if sessions %}
+      <table class="table">
+        <thead>
+          <tr><th>Data</th><th>Rotina</th><th>Duração</th><th>Exercícios</th><th>Volume</th><th>Ações</th></tr>
+        </thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td>{{ s.date }}</td>
+            <td>{{ s.routine_name|default:"—" }}</td>
+            <td>{{ s.duration }} min</td>
+            <td>{{ s.exercises_count }}</td>
+            <td>{{ s.total_volume|floatformat:0 }}</td>
+            <td>
+              <a class="btn btn-outline" href="{% url 'metrics:session_detail' s.id %}">Ver</a>
+              <a class="btn btn-warning" href="{% url 'metrics:edit' s.id %}">Editar</a>
+              <form method="post" action="{% url 'metrics:delete' s.id %}" style="display:inline;">{% csrf_token %}
+                <button type="submit" class="btn btn-danger">Excluir</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>Nenhum treino registrado.</p>
+    {% endif %}
+  </div>
+</div>
+
+<style>
+  .form-container{max-width:1000px;margin:2rem auto;padding:1rem;}
+  .form-card{background:#181a1f;border:1px solid #2c2f35;border-radius:12px;padding:1.5rem;}
+  .header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;}
+  .btn{padding:.45rem .9rem;border-radius:8px;cursor:pointer}
+  .btn-primary{background:#2563eb;color:#fff;border:none}
+  .btn-outline{background:transparent;color:#60a5fa;border:1px solid #60a5fa}
+  .btn-warning{background:#eab308;color:#000;border:none}
+  .btn-danger{background:#dc2626;color:#fff;border:none}
+  .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:.8rem;margin-bottom:1rem;}
+  .card.stat{background:#20232a;border:1px solid #2a2f36;border-radius:10px;padding:.8rem;}
+  .card.stat .label{color:#9aa4b2;font-size:.9rem;}
+  .card.stat .value{font-size:1.3rem;font-weight:700;}
+  table{width:100%;border-collapse:collapse;margin-top:1rem}
+  th,td{border-bottom:1px solid #2a2f36;padding:.6rem;text-align:left}
+</style>
+{% endblock %}

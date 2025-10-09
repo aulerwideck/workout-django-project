@@ -1,0 +1,238 @@
+{% extends "auth_base.html" %}
+{% block title %}Registrar Treino{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <div class="form-card">
+    <h1 class="form-title">Registrar Treino</h1>
+
+    {# --- Barra de seleção da Rotina (GET) --- #}
+    <form method="get" action="{% url 'metrics:create' %}" class="form-row" style="margin-bottom:1rem;">
+      <div class="form-group">
+        <label for="{{ form.routine.id_for_label }}">Selecione a rotina</label>
+        {{ form.routine }}
+      </div>
+      <div class="form-group" style="align-self:end;">
+        <button type="submit" class="btn btn-outline">Carregar</button>
+      </div>
+    </form>
+
+    <form method="post" action="{% url 'metrics:create' %}">
+      {% csrf_token %}
+
+      {# --- Dados da sessão --- #}
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.date.id_for_label }}">Data</label>
+          {{ form.date }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.duration.id_for_label }}">Duração (min)</label>
+          {{ form.duration }}
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="{{ form.routine_name.id_for_label }}">Nome da rotina (fixo no registro)</label>
+          {{ form.routine_name }}
+        </div>
+        <div class="form-group">
+          <label for="{{ form.notes.id_for_label }}">Observações do treino</label>
+          {{ form.notes }}
+        </div>
+      </div>
+
+      <hr />
+
+      {# --- Exercícios (pré-configurados pela rotina, se houver) --- #}
+      <div class="header-inline">
+        <h3>Exercícios</h3>
+        <button type="button" id="add-exercise" class="btn btn-outline">+ Adicionar exercício</button>
+      </div>
+
+      <div id="exercise-container">
+        {% if routine and routine_exercises %}
+          {% for re in routine_exercises %}
+            <div class="exercise-item" data-ex-index="{{ forloop.counter0 }}">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Exercício</label>
+                  <input type="hidden" name="exercise_id[]" value="{{ re.exercise_id }}">
+                  <input type="text" class="form-control" value="{{ re.exercise.name }}" readonly>
+                </div>
+                <div class="form-group">
+                  <label>Notas do exercício</label>
+                  <input type="text" name="notes_ex[]" class="form-control" placeholder="Ex.: ajustar banco"
+                         value="{{ re.notes|default:'' }}">
+                </div>
+              </div>
+
+              <div class="hint-line">
+                <span class="badge">Séries sugeridas: {{ re.sets }}</span>
+                {% if re.reps %}<span class="badge">Reps sugeridas: {{ re.reps }}</span>{% endif %}
+                {% if re.rest %}<span class="badge">Descanso: {{ re.rest }}s</span>{% endif %}
+              </div>
+
+              <div class="sets">
+                <div class="sets-header">
+                  <h4>Séries</h4>
+                  <button type="button" class="btn btn-outline add-set">+ Adicionar série</button>
+                </div>
+
+                <div class="sets-container">
+                  {# Cria exatamente 're.sets' linhas #}
+                  {% for s in ""|center:re.sets %}
+                    <div class="set-row">
+                      <input type="number" name="set_number_{{ forloop.parentloop.counter0 }}[]" placeholder="N°" min="1" class="small-input" value="{{ forloop.counter }}">
+                      <input type="number" name="weight_{{ forloop.parentloop.counter0 }}[]" placeholder="Peso (kg)" step="0.5" min="0" class="small-input">
+                      <input type="number" name="reps_{{ forloop.parentloop.counter0 }}[]" placeholder="{% if re.reps %}{{ re.reps }}{% else %}Reps{% endif %}" min="1" class="small-input">
+                      <label class="chk"><input type="checkbox" name="completed_{{ forloop.parentloop.counter0 }}[]" checked> OK</label>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <hr />
+            </div>
+          {% endfor %}
+        {% else %}
+          {# Sem rotina escolhida ainda: começa com 1 exercício vazio #}
+          <div class="exercise-item" data-ex-index="0">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Exercício</label>
+                <input type="hidden" name="exercise_id[]" value="">
+                <input type="text" class="form-control" name="exercise_name[]" placeholder="Ex.: Supino reto">
+              </div>
+              <div class="form-group">
+                <label>Notas do exercício</label>
+                <input type="text" name="notes_ex[]" class="form-control" placeholder="Ex.: usar halteres">
+              </div>
+            </div>
+
+            <div class="sets">
+              <div class="sets-header">
+                <h4>Séries</h4>
+                <button type="button" class="btn btn-outline add-set">+ Adicionar série</button>
+              </div>
+
+              <div class="sets-container">
+                <div class="set-row">
+                  <input type="number" name="set_number_0[]" placeholder="N°" min="1" class="small-input" value="1">
+                  <input type="number" name="weight_0[]" placeholder="Peso (kg)" step="0.5" min="0" class="small-input">
+                  <input type="number" name="reps_0[]" placeholder="Reps" min="1" class="small-input">
+                  <label class="chk"><input type="checkbox" name="completed_0[]" checked> OK</label>
+                </div>
+              </div>
+            </div>
+
+            <hr />
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Salvar treino</button>
+        <a href="{% url 'metrics:list' %}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const exerciseContainer = document.getElementById("exercise-container");
+  const addExerciseBtn = document.getElementById("add-exercise");
+
+  function currentExerciseCount() {
+    return exerciseContainer.querySelectorAll(".exercise-item").length;
+  }
+
+  // Adiciona um novo bloco de exercício em branco
+  addExerciseBtn?.addEventListener("click", () => {
+    const idx = currentExerciseCount();
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "exercise-item";
+    wrapper.dataset.exIndex = String(idx);
+    wrapper.innerHTML = `
+      <div class="form-row">
+        <div class="form-group">
+          <label>Exercício</label>
+          <input type="hidden" name="exercise_id[]" value="">
+          <input type="text" class="form-control" name="exercise_name[]" placeholder="Ex.: Remada curvada">
+        </div>
+        <div class="form-group">
+          <label>Notas do exercício</label>
+          <input type="text" name="notes_ex[]" class="form-control" placeholder="Ex.: pegada pronada">
+        </div>
+      </div>
+
+      <div class="sets">
+        <div class="sets-header">
+          <h4>Séries</h4>
+          <button type="button" class="btn btn-outline add-set">+ Adicionar série</button>
+        </div>
+        <div class="sets-container">
+          <div class="set-row">
+            <input type="number" name="set_number_${idx}[]" placeholder="N°" min="1" class="small-input" value="1">
+            <input type="number" name="weight_${idx}[]" placeholder="Peso (kg)" step="0.5" min="0" class="small-input">
+            <input type="number" name="reps_${idx}[]" placeholder="Reps" min="1" class="small-input">
+            <label class="chk"><input type="checkbox" name="completed_${idx}[]" checked> OK</label>
+          </div>
+        </div>
+      </div>
+      <hr />
+    `;
+    exerciseContainer.appendChild(wrapper);
+    wireAddSet(wrapper);
+  });
+
+  function wireAddSet(scope) {
+    scope.querySelectorAll(".add-set").forEach(btn => {
+      btn.onclick = () => {
+        const setsContainer = btn.closest(".sets").querySelector(".sets-container");
+        const exItem = btn.closest(".exercise-item");
+        const idx = exItem ? exItem.dataset.exIndex : "0";
+
+        const row = document.createElement("div");
+        row.className = "set-row";
+        row.innerHTML = `
+          <input type="number" name="set_number_${idx}[]" placeholder="N°" min="1" class="small-input">
+          <input type="number" name="weight_${idx}[]" placeholder="Peso (kg)" step="0.5" min="0" class="small-input">
+          <input type="number" name="reps_${idx}[]" placeholder="Reps" min="1" class="small-input">
+          <label class="chk"><input type="checkbox" name="completed_${idx}[]" checked> OK</label>
+        `;
+        setsContainer.appendChild(row);
+      };
+    });
+  }
+
+  // Inicializa botões de "Adicionar série" já na tela
+  wireAddSet(document);
+});
+</script>
+
+<style>
+  .form-container{max-width:1000px;margin:2rem auto;padding:1rem;}
+  .form-card{background:#181a1f;border:1px solid #2c2f35;border-radius:12px;padding:1.5rem;}
+  .form-title{font-size:1.6rem;margin-bottom:1rem;}
+  .form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;}
+  .form-group{display:flex;flex-direction:column;margin-bottom:1rem;}
+  .form-control, input[type="number"], textarea{padding:.5rem;border-radius:6px;border:1px solid #333;background:#20232a;color:#fff;}
+  .header-inline{display:flex;justify-content:space-between;align-items:center;margin:.2rem 0 1rem;}
+  .hint-line{display:flex;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 .6rem;}
+  .badge{background:#2a2f36;border:1px solid #38404a;border-radius:999px;padding:.2rem .6rem;font-size:.85rem;color:#c7d2fe;}
+  .sets-header{display:flex;justify-content:space-between;align-items:center;margin:.3rem 0 .6rem;}
+  .exercise-item{background:#20232a;border:1px solid #2a2f36;border-radius:8px;padding:1rem;margin:.8rem 0;}
+  .sets-container{display:flex;flex-direction:column;gap:.5rem;}
+  .set-row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;background:#242833;padding:.6rem;border-radius:6px;}
+  .small-input{width:100px;text-align:center;}
+  .chk{display:flex;align-items:center;gap:.35rem;}
+  .btn{padding:.45rem .9rem;border-radius:8px;cursor:pointer}
+  .btn-primary{background:#2563eb;color:#fff;border:none}
+  .btn-secondary{background:#374151;color:#fff;border:none;text-decoration:none}
+  .btn-outline{background:transparent;color:#60a5fa;border:1px solid #60a5fa}
+</style>
+{% endblock %}

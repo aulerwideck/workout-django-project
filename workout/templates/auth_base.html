@@ -33,7 +33,8 @@
                 <span class="nav-icon">📋</span>
                 <span class="nav-text">Rotinas</span>
             </a>
-            <a href="{% url 'dashboard' %}" class="nav-item">
+            <a href="{% url 'metrics:list' %}" 
+                class="nav-item {% if request.resolver_match.namespace == 'metrics' %}active{% endif %}">
                 <span class="nav-icon">📈</span>
                 <span class="nav-text">Métricas</span>
             </a>
