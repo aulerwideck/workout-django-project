@@ -1,0 +1,88 @@
+{% extends "auth_base.html" %}
+
+{% block title %}Rotinas{% endblock %}
+{% block content %}
+<!-- Header -->
+<header class="header">
+  <div class="header-title">
+    <h1>Rotinas</h1>
+  </div>
+  <button class="btn btn-primary" onclick="window.location.href='{% url 'routines:add' %}'" title="Adicionar">Nova
+    Rotina</button>
+</header>
+</br>
+<!-- Page Content -->
+<div class="page-content">
+
+  <!-- Exercises Grid -->
+  <div class="routines-grid" id="routinesGrid">
+    <!-- Exercises will be loaded here -->
+    {% for e in routines %}
+    <div class="exercise-card">
+      <div class="exercise-card-header">
+        <div>
+          <h3>{{ e.name }}</h3>
+          <div class="exercise-badges">
+            {{ e.muscle_group }}
+          </div>
+        </div>
+        <div class="exercise-actions">
+          <button class="btn btn-warning" onclick="window.location.href='{% url 'routines:edit' e.id %}'"
+            title="Editar">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor">
+              <path
+                d="M20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0L15.35 4.59l4.06 4.06 1.3-1.31zm-4.71 4.71l-10.46 10.46-4.06-4.06 10.46-10.46 4.06 4.06zM3 21.75v-4.06l10.46-10.46 4.06 4.06L7.06 21.75H3z" />
+            </svg>
+          </button>
+          <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalExcluir" title="Excluir"
+            onclick="document.getElementById('textoConfirmacao').textContent = 'Tem certeza que deseja excluir a rotina {{ e.nome }}?'; document.getElementById('formExcluir').action = '/routines/{{ e.id }}/delete/';">
+
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="1em" height="1em">
+              <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="exercise-equipment">
+        <span class="badge badge-primary">{{ e.category }}</span>
+        <span class="badge badge-secondary">{{ e.equipment }}</span>
+      </div>
+      <p class="exercise-description">{{ e.description }}</p>
+    </div>
+    {% empty %}
+    <div class="empty-state" id="emptyState" style="display: block;">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M6.5 6.5h11v11h-11z" />
+        <path d="M6.5 6.5L2 2m15.5 4.5L22 2M6.5 17.5L2 22m15.5-4.5L22 22" />
+      </svg>
+      <h3>Nenhuma rotina encontrada</h3>
+      <p>Comece adicionando sua primeira rotina</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Empty State -->
+
+  <!-- Modal de confirmação de exclusão -->
+  <div class="modal fade" id="modalExcluir" tabindex="-1" aria-labelledby="modalExcluirLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form method="post" id="formExcluir">
+          {% csrf_token %}
+          <div class="modal-header">
+            <h5 class="modal-title" id="modalExcluirLabel">Confirmar Exclusão</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <div class="modal-body">
+            <p id="textoConfirmacao"></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

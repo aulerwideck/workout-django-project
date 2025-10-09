@@ -13,7 +13,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 @login_required
 def list_exercises(request):
     # Busca todas as disciplinas do usuário logado
-    exercises = Exercise.objects.filter(owner=request.user)
+    exercises = Exercise.objects.filter(user=request.user)
     return render(request, 'exercises/list.html', {
         'exercises': exercises
     })
@@ -34,7 +34,7 @@ def create_exercise(request):
         
         if form.is_valid():
             exercise = form.save(commit=False)
-            exercise.owner = request.user
+            exercise.user = request.user
             exercise.save()
             return redirect('exercises:list')
         else:
@@ -47,7 +47,7 @@ def create_exercise(request):
 @login_required
 @transaction.atomic
 def remove_exercise(request, id):
-    exercise = get_object_or_404(Exercise, id=id, owner=request.user)
+    exercise = get_object_or_404(Exercise, id=id, user=request.user)
     
     if request.method == 'POST':
         exercise.delete()
@@ -55,7 +55,7 @@ def remove_exercise(request, id):
 
 @login_required
 def edit_exercise(request, id):
-    exercise = get_object_or_404(Exercise, id=id, owner=request.user)
+    exercise = get_object_or_404(Exercise, id=id, user=request.user)
 
     form = ExerciseForm(instance=exercise)
 
@@ -66,7 +66,7 @@ def edit_exercise(request, id):
 
 @login_required
 def update_exercise(request, id):
-    exercise = get_object_or_404(Exercise, id=id, owner=request.user)
+    exercise = get_object_or_404(Exercise, id=id, user=request.user)
 
     #processa o formulario
     if request.method == 'POST':

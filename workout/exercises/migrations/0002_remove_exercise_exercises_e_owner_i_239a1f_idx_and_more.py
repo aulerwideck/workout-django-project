@@ -12,7 +12,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.RemoveIndex(
             model_name='exercise',
-            name='exercises_e_owner_i_239a1f_idx',
+            name='exercises_e_user_i_239a1f_idx',
         ),
         migrations.RemoveIndex(
             model_name='exercise',

@@ -1,0 +1,159 @@
+{% extends "auth_base.html" %}
+{% block title %}Nova Rotina{% endblock %}
+
+{% block content %}
+<div class="form-container">
+  <div class="form-card">
+    <h1 class="form-title">Nova Rotina</h1>
+
+    <form method="post" action="{% url 'routines:create' %}">
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {{ form.non_field_errors }}
+        </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label for="{{ form.name.id_for_label }}">Nome</label>
+        {{ form.name }}
+        {% if form.name.errors %}
+          <div class="error">{{ form.name.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label for="{{ form.description.id_for_label }}">Descrição</label>
+        {{ form.description }}
+        {% if form.description.errors %}
+          <div class="error">{{ form.description.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Dias da Semana</label>
+        <div class="checkbox-group">
+          {{ form.days }}
+        </div>
+        {% if form.days.errors %}
+          <div class="error">{{ form.days.errors|join:", " }}</div>
+        {% endif %}
+      </div>
+
+      <div class="form-check">
+        <label for="{{ form.is_active.id_for_label }}">
+          {{ form.is_active }} Ativa
+        </label>
+      </div>
+
+      <hr />
+
+      <h3 class="mb-2">Exercícios</h3>
+      {{ formset.management_form }}
+
+      <div id="formset-container">
+        {% for f in formset %}
+          <div class="exercise-form" data-form-index="{{ forloop.counter0 }}">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Exercício</label>
+                {{ f.exercise }}
+              </div>
+              <div class="form-group">
+                <label>Séries</label>
+                {{ f.sets }}
+              </div>
+              <div class="form-group">
+                <label>Repetições</label>
+                {{ f.reps }}
+              </div>
+              <div class="form-group">
+                <label>Descanso (s)</label>
+                {{ f.rest }}
+              </div>
+              <div class="form-group">
+                <label>Ordem</label>
+                {{ f.order }}
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Notas</label>
+              {{ f.notes }}
+            </div>
+
+            {% if formset.can_delete %}
+              <button type="button" class="btn btn-danger btn-remove">Remover</button>
+              <span class="hidden-delete">{{ f.DELETE }}</span>
+            {% endif %}
+            {% if f.non_field_errors %}
+              <div class="error">{{ f.non_field_errors }}</div>
+            {% endif %}
+            <hr>
+          </div>
+        {% endfor %}
+      </div>
+
+      <button type="button" id="add-form" class="btn btn-outline">+ Adicionar exercício</button>
+
+      <script id="empty-form-template" type="application/json">
+        {{ formset.empty_form.as_p|safe }}
+      </script>
+
+      {% if formset.non_form_errors %}
+        <div class="error">{{ formset.non_form_errors }}</div>
+      {% endif %}
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Salvar</button>
+        <a href="{% url 'routines:list' %}" class="btn btn-secondary">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const container = document.getElementById('formset-container');
+    const addBtn = document.getElementById('add-form');
+    const tmpl = document.getElementById('empty-form-template').innerHTML.trim();
+    const totalInput = document.querySelector('#id_' + '{{ formset.prefix }}' + '-TOTAL_FORMS')
+                       || document.querySelector('#id_form-TOTAL_FORMS');
+
+    function wireRemoveButtons(scope=document) {
+      scope.querySelectorAll('.btn-remove').forEach(btn => {
+        btn.onclick = function () {
+          const wrapper = btn.closest('.exercise-form');
+          const del = wrapper.querySelector('input[type="checkbox"][name$="-DELETE"]');
+          if (del) {
+            del.checked = true;
+            wrapper.style.display = 'none';
+          } else {
+            wrapper.remove();
+          }
+        }
+      });
+    }
+
+    wireRemoveButtons(container);
+
+    addBtn.addEventListener('click', function () {
+      const index = parseInt(totalInput.value, 10);
+      const html = tmpl.replace(/__prefix__/g, String(index));
+      const wrapper = document.createElement('div');
+      wrapper.className = 'exercise-form';
+      wrapper.innerHTML = `
+        <div class="form-row">
+          ${html}
+        </div>
+        <button type="button" class="btn btn-danger btn-remove">Remover</button>
+        <hr>
+      `;
+      container.appendChild(wrapper);
+      totalInput.value = String(index + 1);
+      wireRemoveButtons(wrapper);
+    });
+  })();
+</script>
+{% endblock %}

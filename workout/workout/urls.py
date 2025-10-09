@@ -22,5 +22,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('accounts/', include('accounts.urls')),
     path('dashboard/', accounts_views.dashboard, name='dashboard'),
-    path('', include('exercises.urls')),
+    path('', include('exercises.urls', namespace='exercises')),
+    path('', include('routines.urls', namespace='routines')), 
 ]

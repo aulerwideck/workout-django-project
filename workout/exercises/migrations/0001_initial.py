@@ -26,12 +26,12 @@ class Migration(migrations.Migration):
                 ('description', models.TextField(blank=True)),
                 ('video_url', models.URLField(blank=True)),
                 ('created_at', models.DateTimeField(auto_now_add=True)),
-                ('owner', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='exercises', to=settings.AUTH_USER_MODEL)),
+                ('user', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='exercises', to=settings.AUTH_USER_MODEL)),
             ],
             options={
                 'ordering': ['name'],
-                'indexes': [models.Index(fields=['owner', 'name'], name='exercises_e_owner_i_239a1f_idx'), models.Index(fields=['muscle_group'], name='exercises_e_muscle__0d495e_idx'), models.Index(fields=['category'], name='exercises_e_categor_eda76d_idx')],
-                'constraints': [models.UniqueConstraint(fields=('owner', 'name'), name='uniq_exercise_per_user_name')],
+                'indexes': [models.Index(fields=['user', 'name'], name='exercises_e_user_i_239a1f_idx'), models.Index(fields=['muscle_group'], name='exercises_e_muscle__0d495e_idx'), models.Index(fields=['category'], name='exercises_e_categor_eda76d_idx')],
+                'constraints': [models.UniqueConstraint(fields=('user', 'name'), name='uniq_exercise_per_user_name')],
             },
         ),
     ]

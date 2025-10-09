@@ -1,5 +1,5 @@
-from django.conf import settings
 from django.db import models
+from django.contrib.auth.models import User
 
 class ExerciseCategory(models.TextChoices):
     FORCA = "Força", "Força"
@@ -32,10 +32,7 @@ class Equipment(models.TextChoices):
     OUTRO = "Outro", "Outro"
 
 class Exercise(models.Model):
-    # id padrão AutoField já é criado automaticamente
-    owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='exercises'
-    )
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='exercises')
     name = models.CharField(max_length=120)
     category = models.CharField(max_length=20, choices=ExerciseCategory.choices)
     muscle_group = models.CharField(max_length=20, choices=MuscleGroup.choices)
@@ -47,7 +44,7 @@ class Exercise(models.Model):
     class Meta:
         ordering = ['name']
         constraints = [
-            models.UniqueConstraint(fields=['owner', 'name'], name='uniq_exercise_per_user_name'),
+            models.UniqueConstraint(fields=['user', 'name'], name='uniq_exercise_per_user_name'),
         ]
 
     def __str__(self):

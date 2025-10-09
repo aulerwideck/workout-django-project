@@ -6,25 +6,11 @@
     <h1 class="form-title">
       Novo Exercício
     </h1>
-
-    <form method="post" action="{% url 'exercises:create' %}" class="exercise-form">
+    <form method="post" action="{% url 'exercises:create' %}" id="formavaliacao">
       {% csrf_token %}
-      <div class="form-grid">
-        {% for field in form %}
-        <div class="form-group">
-          <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
-          {{ field }}
-          {% if field.errors %}
-          <div class="form-error">{{ field.errors|join:", " }}</div>
-          {% endif %}
-        </div>
-        {% endfor %}
-      </div>
-      <br>
-      <div class="form-actions">
-        <button type="submit" class="btn btn-primary">Salvar</button>
-        <a href="{% url 'exercises:list' %}" class="btn btn-secondary">Cancelar</a>
-      </div>
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Salvar</button>
+      <a href="{% url 'exercises:list' %}">Cancelar</a>
     </form>
   </div>
 </div>
